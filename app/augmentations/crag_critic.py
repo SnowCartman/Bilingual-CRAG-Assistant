@@ -29,10 +29,14 @@ Design choices:
   per request, acceptable for a demo workload. JSON-mode guarantees a
   parseable shape so we don't have to babysit free-form output.
 
-- **Chunk text truncated to 600 chars in the grader prompt.** Reranker rank-1
-  hits routinely run 1500+ chars; we keep the grader cheap by only showing
-  the head. The reranker already separated useful-prefix from noise, so the
-  head is representative for relevance scoring.
+- **Chunk text truncated to 1200 chars in the grader prompt.** Chunks run up
+  to 2000 chars; showing only the head keeps the prompt small. The head is
+  NOT always representative, though: on dictionary-style pages the one line
+  that answers the question can sit past char 1000. At the original 600 the
+  grader missed exactly such a line and sent an in-corpus question to the
+  web. 1200 fixed it without changing any other decision in a 20-question,
+  4-run regression; the full 2000 made two in-corpus questions unstable
+  (see the comment on ``_CHUNK_HEAD_CHARS``).
 
 Skip-list (handled in ``rag_pipeline``, NOT here):
 - cache hits (answer already trusted)
@@ -142,7 +146,14 @@ _GRADER_SYSTEM = (
     "\"reason\": \"<10 words>\"}, ...]}. One entry per chunk. Score floats only."
 )
 
-_CHUNK_HEAD_CHARS = 600        # truncate per-chunk text in the prompt
+# Truncate per-chunk text in the grader prompt. Was 600: on dictionary-style
+# pages the answering line can sit past char 1000, so the grader never saw it
+# and fired the web fallback on an in-corpus question. 1200 vs 600 over 20
+# calibration questions x 4 runs: that case -> corpus (max 1.0), every other
+# decision unchanged, web cases scored equal or lower, 0 JSON errors, same
+# latency. 2000 was also tested and rejected: it destabilised two in-corpus
+# questions.
+_CHUNK_HEAD_CHARS = 1200
 _REASON_CAP_CHARS = 120        # truncate any over-long LLM reasons
 
 
