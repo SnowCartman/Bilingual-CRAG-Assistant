@@ -17,7 +17,7 @@ repository ships the system, and **you point it at your own PDFs**
 ([how](#2-index-your-own-corpus)).
 
 > **Runs locally with Docker Compose, or privately on Google Cloud Run**
-> ([optional](#5-optional-host-it-privately-on-google-cloud)). Bring your own document
+> ([optional](#run-it-in-the-cloud-optional)). Bring your own document
 > corpus and your own API keys — nothing here is tied to a specific account or dataset.
 <br>
 <img width="1519" height="864" alt="Screenshot 2026-09-09 205437" src="https://github.com/user-attachments/assets/e20bb965-2293-4f5a-b564-02e2e0179241" />
@@ -211,18 +211,44 @@ the same for every deployment, so it stays in the component. The doll icon
 (`frontend/components/matryoshka.tsx`) is a nod to the Russian half of the
 corpus — swap it if you want your own mark.
 
-### 5. Optional: host it privately on Google Cloud
+---
 
-To use the app from a tablet or phone without a PC running, `google-cloud/`
-deploys it to Cloud Run in your own project:
+## Run it in the cloud (optional)
 
-- a public **frontend** behind a login; you choose the shared password during setup,
-- a private **backend** that only the frontend's service account may call,
-- all keys in Secret Manager, and scale-to-zero when nobody uses it.
+Want to use the app from a tablet or phone, without a PC running? The
+[`google-cloud/`](google-cloud/) folder deploys it to **Google Cloud Run** in your
+own project. The local Docker setup above stays unchanged.
 
-Two scripts do the work (`setup.ps1` once, `deploy.ps1` after every change). The
-walkthrough, including costs to watch, is in
-[`google-cloud/README.md`](google-cloud/README.md).
+```mermaid
+flowchart LR
+    B[Browser<br/>tablet, phone, PC] -- login --> F[Frontend<br/>public URL]
+    F -- signed identity token --> K[Backend<br/>private]
+    K --> X[Qdrant, Redis, Gemini,<br/>Voyage, Tavily, Opik]
+    S[Secret Manager<br/>keys + password] -.-> F
+    S -.-> K
+```
+
+**You need:** steps 1 and 2 from above (filled-in `.env`, indexed corpus), Docker,
+the [gcloud CLI](https://cloud.google.com/sdk/docs/install), and a Google Cloud
+project with billing enabled. The scripts are written for Windows PowerShell.
+
+```powershell
+cd google-cloud
+gcloud.cmd auth login
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -ProjectId YOUR_PROJECT_ID    # once
+powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -ProjectId YOUR_PROJECT_ID   # after every change
+```
+
+1. `setup.ps1` prepares the project and asks you to **choose the login password**.
+2. `deploy.ps1` builds both images, uploads them and prints your app's URL.
+3. Open the URL, log in, done. A login lasts 30 days per device.
+
+Only the frontend is reachable from the internet; the backend rejects everyone
+else. When nobody uses the app, nothing runs, so the first request after a pause
+takes longer. Google Cloud and the APIs can cost money, so set a budget alert.
+
+**Full walkthrough:** [`google-cloud/README.md`](google-cloud/README.md) — all
+steps, password rules, costs to watch, and how to switch it off again.
 
 ---
 
