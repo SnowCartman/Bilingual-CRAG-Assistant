@@ -220,7 +220,7 @@ Want to use the app from a tablet or phone, without a PC running? The
 own project. The local Docker setup above stays unchanged.
 
 ```mermaid
-flowchart LR
+flowchart TB
     B[Browser<br/>tablet, phone, PC] -- login --> F[Frontend<br/>public URL]
     F -- signed identity token --> K[Backend<br/>private]
     K --> X[Qdrant, Redis, Gemini,<br/>Voyage, Tavily, Opik]
