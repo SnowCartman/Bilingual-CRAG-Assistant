@@ -43,7 +43,7 @@ class PromptVersion:
 
 
 _REGISTRY: dict[str, PromptVersion] = {
-    "rewrite":     PromptVersion("rewrite",     "v1", REWRITE_SYSTEM_PROMPT),
+    "rewrite":     PromptVersion("rewrite",     "v2", REWRITE_SYSTEM_PROMPT),
     "router":      PromptVersion("router",      "v1", ROUTER_SYSTEM_PROMPT),
     # Template entries store the FORMAT block only (not the full prompt) --
     # the full prompt is assembled at request time from _BASE_RULES + format

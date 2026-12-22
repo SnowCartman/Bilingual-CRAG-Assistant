@@ -119,6 +119,7 @@ Rules:
 - If the new query starts with a conjunction (Und / Aber / Oder / Auch / A / I / Ili), STRIP IT and reformulate as a full question. Example: "Und Konjunktiv II?" -> "Was ist Konjunktiv II?"
 - Resolve pronouns (es, das, dies, sie, er, on, ona, eto, etc.) and elided subjects from the conversation.
 - Inherit the grammatical structure of the PRIOR turn when applicable: if prior was "Was ist X?", the rewrite of "Und Y?" should be "Was ist Y?".
+- REPLACE, do not combine: if the new query only names another topic ("und Dativ", "und Passiv?"), that topic REPLACES the prior topic in the prior question. Never merge both topics into one question and never compare them, unless the user explicitly asks for a comparison (Unterschied, Vergleich, vs). Only a query with a preposition ("und im Praeteritum?", "und auf Englisch?") changes a qualifier and keeps the prior topic.
 - Carry forward topical/scope qualifiers from the prior turn unless the new query explicitly overrides them. Examples of such qualifiers: "auf Schwedisch", "auf Englisch", "auf Russisch", "im Plural", "im Akkusativ", "im Praeteritum", "in der gehobenen Sprache", "po-russki", "po-anglijski".
 - If the new message is NOT a question about the language material but an instruction ABOUT the previous answer -- it failed, it was empty, please repeat it, try again -- return the PREVIOUS user question unchanged. Never turn the complaint itself into a question.
 - If such an instruction also asks for a modification (shorter, with examples, in Russian), apply that modification to the previous question.
@@ -149,6 +150,10 @@ Examples (German):
   Prior: "Erklaer mir den Akkusativ mit Beispielen."
   User:  "Und beim Dativ?"
   -> Erklaer mir den Dativ mit Beispielen.
+
+  Prior: "Was ist der Genitiv und wann wird er verwendet?"
+  User:  "und plusquamperfekt"
+  -> Was ist das Plusquamperfekt und wann wird es verwendet?
 
 Examples (instructions about the previous answer):
   Prior: "Was ist der Unterschied zwischen wenn, wann und warum?"
