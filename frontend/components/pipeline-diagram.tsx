@@ -360,7 +360,7 @@ export function PipelineDiagramDialog({ onClose }: PipelineDiagramDialogProps) {
               max &lt; 0.45 -&gt; needs web
             </EdgeLabel>
             <EdgeLabel x={852} y={496} color="var(--dusty-rose-text)">
-              3 web docs join the contexts
+              5 web docs join the contexts
             </EdgeLabel>
 
             {/* ================= ROW A (left to right) =================== */}
@@ -410,7 +410,7 @@ export function PipelineDiagramDialog({ onClose }: PipelineDiagramDialogProps) {
               y={400}
               h={56}
               title="Tavily Web Search"
-              sub="max. 3 web documents"
+              sub="max. 5 web documents"
               tone="web"
             />
 

@@ -1,0 +1,9 @@
+# Allow-list: only what the frontend image needs. Secrets can never slip in.
+*
+!frontend
+!google-cloud/frontend-overlay
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+**/*.tsbuildinfo

@@ -51,7 +51,7 @@ otherwise               →  answer from the corpus
   no measured benefit on this corpus.
 - **Why web fallback at all.** Out-of-corpus questions are real in daily use
   ("how do you say *good morning* in Swedish?"). A refusal-only system feels
-  broken; a web search returns up to 3 documents in the same shape as corpus
+  broken; a web search returns up to 5 documents in the same shape as corpus
   chunks and the generator answers from them, clearly badged as web sources.
 - **The per-chunk filter is load-bearing only when mixing.** When corpus and web
   contexts are combined, weak corpus chunks are filtered out so they don't dilute
@@ -170,6 +170,25 @@ Notable choices:
 - **Cost display carries a `~`.** The per-answer figure is exact for the LLM and
   embedding tokens it counts, but excludes web-search and monthly infrastructure
   cost — the tilde and tooltip signal "defensible estimate", not "your invoice".
+
+---
+
+## Optional hosting: Cloud Run, private by default
+
+`google-cloud/` hosts the same app without changing the local version: a few
+files are copied over `frontend/` at image build time.
+
+- **Two services, one public.** The backend has no user login, so Cloud Run IAM
+  rejects every caller except the frontend's service account.
+- **Server-side forwarding instead of CORS.** The browser stays on one origin;
+  the frontend forwards three allow-listed endpoints and attaches a short-lived
+  Google-signed token. The SSE stream passes through unbuffered.
+- **One shared password, no user database.** A signed, HttpOnly cookie is enough
+  for a private app. Tradeoff: no per-user accounts, and access is revoked for
+  everyone at once.
+- **Scale to zero, one instance.** No idle cost, paid for with a cold start after
+  a pause. The single instance also keeps the login throttle simple, because its
+  counter lives in memory.
 
 ---
 

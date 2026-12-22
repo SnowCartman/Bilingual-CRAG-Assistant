@@ -16,8 +16,9 @@ fallback takes over. It runs there on the private library it was built for; the
 repository ships the system, and **you point it at your own PDFs**
 ([how](#2-index-your-own-corpus)).
 
-> **Runs locally with Docker Compose.** Bring your own document corpus and your
-> own API keys — nothing here is tied to a specific account or dataset.
+> **Runs locally with Docker Compose, or privately on Google Cloud Run**
+> ([optional](#5-optional-host-it-privately-on-google-cloud)). Bring your own document
+> corpus and your own API keys — nothing here is tied to a specific account or dataset.
 <br>
 <img width="1519" height="864" alt="Screenshot 2026-09-09 205437" src="https://github.com/user-attachments/assets/e20bb965-2293-4f5a-b564-02e2e0179241" />
 <br>
@@ -55,7 +56,7 @@ flowchart TD
     RR --> DG[Document guard<br/>drops poisoned chunks]
     DG --> CR{CRAG grader<br/>max relevance &lt; 0.45?}
     CR -- corpus sufficient --> QR[Query router<br/>factual / explanatory / comparative]
-    CR -- needs web --> TV[Tavily web search<br/>up to 3 web docs] --> QR
+    CR -- needs web --> TV[Tavily web search<br/>up to 5 web docs] --> QR
     QR --> GEN[Generator<br/>gemini-2.5-flash, cited]
     GEN --> OV[Output validator<br/>PII redaction]
     OV --> A
@@ -128,6 +129,7 @@ Full rationale for every choice above is in
 | Observability | **Opik** (Comet ML) with a JSONL fallback |
 | Frontend | **Next.js 16** + React 19 + Tailwind 4 + TypeScript |
 | Runtime | **Docker Compose** (backend + frontend) |
+| Hosting (optional) | **Google Cloud Run**, Secret Manager, Artifact Registry |
 
 ---
 
@@ -209,6 +211,19 @@ the same for every deployment, so it stays in the component. The doll icon
 (`frontend/components/matryoshka.tsx`) is a nod to the Russian half of the
 corpus — swap it if you want your own mark.
 
+### 5. Optional: host it privately on Google Cloud
+
+To use the app from a tablet or phone without a PC running, `google-cloud/`
+deploys it to Cloud Run in your own project:
+
+- a public **frontend** behind a login; you choose the shared password during setup,
+- a private **backend** that only the frontend's service account may call,
+- all keys in Secret Manager, and scale-to-zero when nobody uses it.
+
+Two scripts do the work (`setup.ps1` once, `deploy.ps1` after every change). The
+walkthrough, including costs to watch, is in
+[`google-cloud/README.md`](google-cloud/README.md).
+
 ---
 
 ## Repository layout
@@ -228,6 +243,7 @@ scripts/
   *_smoke.py            guard / router / CRAG / observability smoke tests
   eval_*.py             evaluation + calibration harnesses
 compose.yaml            backend + frontend
+google-cloud/           optional private hosting on Cloud Run (login, scripts)
 requirements-backend.txt  serving image deps
 requirements-ingest.txt   indexing deps (kept out of the serving image)
 ARCHITECTURE.md         why each layer is the way it is

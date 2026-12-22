@@ -1,0 +1,35 @@
+# Local rehearsal of the Cloud Run setup, next to the normal local app.
+#
+#   cd google-cloud
+#   APP_PASSWORD=... docker compose up --build     ->  http://localhost:3100
+#
+# Like in the cloud, the backend is NOT published: only the frontend reaches it.
+name: bilingual-crag-cloud
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: google-cloud/backend.Dockerfile
+    image: bilingual-crag-cloud-backend:local
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      PORT: "8080"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: google-cloud/frontend.Dockerfile
+    image: bilingual-crag-cloud-frontend:local
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD first}
+      SESSION_SECRET: local-rehearsal-only
+      BACKEND_URL: http://backend:8080
+      BACKEND_AUTH: none
+      COOKIE_SECURE: "false"
+    ports:
+      - "3100:8080"
+    depends_on:
+      - backend

@@ -1,0 +1,7 @@
+# Allow-list: only what the backend image needs. Secrets can never slip in.
+*
+!app
+!requirements-backend.txt
+**/__pycache__
+**/.env
+**/.env.*

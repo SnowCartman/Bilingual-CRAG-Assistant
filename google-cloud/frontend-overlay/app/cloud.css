@@ -1,0 +1,7 @@
+/* iPadOS zooms the page when a focused text field is smaller than 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea {
+    font-size: 16px !important;
+  }
+}

@@ -69,7 +69,7 @@ export function ChatHistory({
               >
                 <span
                   className={cn(
-                    "block truncate font-medium",
+                    "block truncate font-medium any-pointer-coarse:pr-7",
                     isActive ? "text-accent" : "text-foreground",
                   )}
                   title={c.title}
@@ -88,7 +88,7 @@ export function ChatHistory({
                       e.stopPropagation();
                       setConfirmId(null);
                     }}
-                    className="rounded px-1.5 py-0.5 text-[10px] text-muted hover:text-foreground"
+                    className="rounded px-1.5 py-0.5 text-[10px] text-muted hover:text-foreground any-pointer-coarse:px-3 any-pointer-coarse:py-2 any-pointer-coarse:text-xs"
                   >
                     Abbrechen
                   </button>
@@ -99,7 +99,7 @@ export function ChatHistory({
                       setConfirmId(null);
                       onDelete(c.id);
                     }}
-                    className="rounded bg-rust px-1.5 py-0.5 text-[10px] text-on-accent hover:bg-rust/90"
+                    className="rounded bg-rust px-1.5 py-0.5 text-[10px] text-on-accent hover:bg-rust/90 any-pointer-coarse:px-3 any-pointer-coarse:py-2 any-pointer-coarse:text-xs"
                   >
                     Loeschen
                   </button>
@@ -114,7 +114,9 @@ export function ChatHistory({
                   title="Chat loeschen"
                   className={cn(
                     "absolute right-1 top-1 rounded p-1 text-muted transition-opacity",
-                    "opacity-0 group-hover:opacity-100 hover:bg-rust/15 hover:text-rust-text",
+                    "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-rust/15 hover:text-rust-text",
+                    // Touch screens have no hover: keep the button visible and larger.
+                    "any-pointer-coarse:p-2 any-pointer-coarse:opacity-100",
                   )}
                   aria-label="Chat loeschen"
                 >
